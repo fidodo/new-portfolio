@@ -1,8 +1,16 @@
 // app/admin/page.tsx
 "use client";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useAdminSession } from "../lib/useAdminSession";
+
+interface BlogPost {
+  id: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 interface PendingResumeChange {
   id: string;
@@ -23,6 +31,7 @@ export default function AdminPage() {
   const { isAdmin, isLoading, setIsAdmin } = useAdminSession();
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [resumeSourceText, setResumeSourceText] = useState("");
   const [resumeStatus, setResumeStatus] = useState("");
@@ -42,7 +51,11 @@ export default function AdminPage() {
   const [coverLetterJobUrlWarning, setCoverLetterJobUrlWarning] = useState("");
   const [coverLetterCopied, setCoverLetterCopied] = useState(false);
 
-  const router = useRouter();
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [blogActionStatus, setBlogActionStatus] = useState("");
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editContent, setEditContent] = useState("");
 
   const loadPendingChanges = async () => {
     try {
@@ -53,8 +66,20 @@ export default function AdminPage() {
     }
   };
 
+  const loadPosts = async () => {
+    try {
+      const res = await fetch("/api/blog");
+      if (res.ok) setPosts(await res.json());
+    } catch (error) {
+      console.error("Error loading blog posts:", error);
+    }
+  };
+
   useEffect(() => {
-    if (isAdmin) loadPendingChanges();
+    if (isAdmin) {
+      loadPendingChanges();
+      loadPosts();
+    }
   }, [isAdmin]);
 
   const handleGenerateChanges = async (e: React.FormEvent) => {
@@ -106,6 +131,64 @@ export default function AdminPage() {
       }
     } catch (error) {
       console.error(`Error applying ${action}:`, error);
+    }
+  };
+
+  const handleEditPostClick = (post: BlogPost) => {
+    setEditingPostId(post.id);
+    setEditTitle(post.title);
+    setEditContent(post.content);
+    setBlogActionStatus("");
+  };
+
+  const handleCancelEditPost = () => {
+    setEditingPostId(null);
+    setEditTitle("");
+    setEditContent("");
+  };
+
+  const handleSaveEditPost = async (id: string) => {
+    try {
+      const res = await fetch("/api/blog", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, title: editTitle, content: editContent }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setBlogActionStatus(data.error || "Failed to save post");
+        return;
+      }
+
+      setPosts((prev) => prev.map((p) => (p.id === id ? data : p)));
+      handleCancelEditPost();
+    } catch (error) {
+      console.error("Error saving post:", error);
+      setBlogActionStatus("Failed to save post");
+    }
+  };
+
+  const handleDeletePost = async (id: string) => {
+    if (!window.confirm("Delete this post? This can't be undone.")) return;
+
+    try {
+      const res = await fetch("/api/blog", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+
+      if (res.ok) {
+        setPosts((prev) => prev.filter((p) => p.id !== id));
+        if (editingPostId === id) handleCancelEditPost();
+      } else {
+        const data = await res.json();
+        setBlogActionStatus(data.error || "Failed to delete post");
+      }
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      setBlogActionStatus("Failed to delete post");
     }
   };
 
@@ -215,13 +298,23 @@ export default function AdminPage() {
           className="bg-white p-8 rounded-lg shadow-md"
         >
           <h2 className="text-2xl font-bold mb-4">Admin Login</h2>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter password"
-            className="w-full px-4 py-2 border rounded-lg mb-4"
-          />
+          <div className="relative mb-4">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              className="w-full px-4 py-2 pr-10 border rounded-lg"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
           {loginError && (
             <p className="text-sm text-red-500 mb-4">{loginError}</p>
           )}
@@ -255,9 +348,7 @@ export default function AdminPage() {
         setTitle("");
         setContent("");
         setTimeout(() => setStatus(""), 3000);
-        setTimeout(() => {
-          router.push("/");
-        }, 1500);
+        await loadPosts();
       } else {
         setStatus("Error saving post");
         console.error("Error saving post:", data);
@@ -322,6 +413,95 @@ export default function AdminPage() {
             <div className="text-center text-sm text-gray-600">{status}</div>
           )}
         </form>
+
+        <div className="bg-white p-8 rounded-lg shadow-md mt-8">
+          <h2 className="text-2xl font-bold mb-2">Manage Blog Posts</h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Edit or delete existing posts. Changes apply immediately on the
+            live site.
+          </p>
+
+          {blogActionStatus && (
+            <div className="text-sm text-red-500 mb-4">
+              {blogActionStatus}
+            </div>
+          )}
+
+          {posts.length === 0 ? (
+            <p className="text-sm text-gray-500">No posts yet.</p>
+          ) : (
+            <div className="space-y-4">
+              {posts.map((post) =>
+                editingPostId === post.id ? (
+                  <div
+                    key={post.id}
+                    className="border border-gray-200 rounded-lg p-4 space-y-3"
+                  >
+                    <input
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      placeholder="Title"
+                      required
+                    />
+                    <textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      rows={8}
+                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 font-mono"
+                      placeholder="Notes (Markdown supported)"
+                      required
+                    />
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => handleSaveEditPost(post.id)}
+                        className="px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={handleCancelEditPost}
+                        className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-100"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    key={post.id}
+                    className="border border-gray-200 rounded-lg p-4"
+                  >
+                    <div className="flex items-start justify-between gap-4 mb-2">
+                      <h3 className="font-semibold">{post.title}</h3>
+                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                        {new Date(post.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                      {post.content}
+                    </p>
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => handleEditPostClick(post)}
+                        className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeletePost(post.id)}
+                        className="px-4 py-2 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="bg-white p-8 rounded-lg shadow-md mt-8">
           <h2 className="text-2xl font-bold mb-2">Resume Updates</h2>
