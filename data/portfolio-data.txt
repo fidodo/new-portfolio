@@ -1,17 +1,21 @@
 # Ayokunle Ogunfidodo - Portfolio Data
 
 ## About Me
-I'm a full-stack developer with 5+ years shipping production React, Next.js, and Node.js platforms. I've been working at STR Global Oy from 2021-2026, building real-time operational dashboards. I have an MSc in Human-Technology Interaction, which means I focus on interfaces that are fast, accessible, and genuinely usable.
+I'm a full-stack developer with 5+ years shipping production React, Next.js, and Node.js platforms — most recently building real-time operational dashboards at STR Global Oy (2021-2026). I care about interfaces that are fast, accessible, and genuinely usable, which is where my MSc in Human-Technology Interaction comes in: I don't just build features, I build ones people can actually use under pressure. Right now I'm deliberately expanding into AI engineering, working through DataCamp's Associate AI Engineer for Developers track (OpenAI API, LangChain, Hugging Face, LLMOps), because I want to build AI-powered features on top of a full-stack foundation, not bolt AI on as an afterthought. My most recent build is InterviewPal, an AI-powered technical interview practice platform — see the Projects section below for details.
 
 ## Skills
-Frontend: React (Advanced), Next.js (Advanced), TypeScript (Advanced), Tailwind CSS (Advanced), Vite (Advanced)
-Backend: Node.js (Intermediate), Express.js (Intermediate), GraphQL (Intermediate), PostgreSQL (Intermediate), Prisma (Intermediate), Zod (Intermediate)
+Frontend: React (Advanced), Next.js (Advanced), TypeScript (Advanced), JavaScript (Advanced), Tailwind CSS (Advanced), Vite (Advanced), Astro (Intermediate), GSAP (Intermediate), SCSS (Intermediate)
+Backend: Node.js (Intermediate), Express.js (Intermediate), GraphQL (Intermediate), PostgreSQL (Intermediate), MongoDB (Intermediate), Firebase (Intermediate), Prisma (Intermediate), Strapi (Intermediate), Flask (Beginner)
 DevOps: CI/CD with GitHub Actions (Intermediate), Docker (Intermediate), AWS (Intermediate), GCP (Beginner)
+Design: Figma (Intermediate), Framer (Intermediate), UxPilot (Intermediate), GSAP (Intermediate)
 Testing & Quality: Jest (Intermediate), React Testing Library (Intermediate), WCAG Accessibility (Advanced), Lighthouse / Core Web Vitals (Advanced)
-AI/ML: OpenAI API (Intermediate), Prompt Engineering (Intermediate), Hugging Face (Intermediate), LangChain (Intermediate), Vector Databases/Pinecone (Intermediate), LLMOps (in progress), multi-provider LLM integration (Groq/Gemini, shipped in InterviewPal)
+AI/ML: OpenAI API (Intermediate), Prompt Engineering (Intermediate), Hugging Face (Intermediate), LangChain (Intermediate), Vector Databases/Pinecone (Intermediate), LLMOps (in progress, ~80% through DataCamp's Associate AI Engineer for Developers track), multi-provider LLM integration (Groq/Gemini, shipped in InterviewPal)
+
+## Certifications
+Associate AI Engineer for Developers Track - DataCamp. In progress, ~80% complete.
 
 ## Projects
-1. InterviewPal: An AI-powered technical interview practice platform (live at client-beige-mu-26.vercel.app, source at github.com/fidodo/interviewpal). Lets users practice interviews by voice or code with instant AI scoring, run target-role mock interviews, use a system-design canvas, and build/grade their own RAG chatbot in a "RAG Lab". Built with React, Vite, TypeScript on the frontend and Express, Prisma, PostgreSQL on the backend, orchestrating multiple LLM providers (Groq, Gemini) behind one interface.
+1. InterviewPal (most recent build): An AI-powered technical interview practice platform (live at client-beige-mu-26.vercel.app, source at github.com/fidodo/interviewpal). Lets users practice interviews by voice or code with instant AI scoring, run target-role mock interviews, use a system-design canvas, and build/grade their own RAG chatbot in a "RAG Lab". Built with React, Vite, TypeScript on the frontend and Express, Prisma, PostgreSQL on the backend, orchestrating multiple LLM providers (Groq, Gemini) behind one interface.
 
 2. Renewal Guard: A license renewal tracker built with Next.js and Tailwind CSS. Features include automated reminders, status tracking, and user authentication. Deployed and live.
 
@@ -22,15 +26,15 @@ AI/ML: OpenAI API (Intermediate), Prompt Engineering (Intermediate), Hugging Fac
 5. AlhmanEdu Green Fields: A blog platform built with Strapi CMS in the backend and React in the frontend.
 
 ## Experience
-STR Global Oy (Jan 2021 - Jan 2026): Frontend & Full-Stack Developer. Built and scaled Next.js real-time dashboards and operational workflows for a telemarketing Order Management System (order lifecycle tracking, CSV exports, fraud blacklisting, payment gateway integration), improving team efficiency 2x. Improved CI/CD and Dockerized services, cutting release cycles ~40%, with 85%+ test coverage (Jest + React Testing Library) and WCAG-compliant interfaces.
+STR Global Oy (Jan 2021 - Jan 2026): Frontend & Full-Stack Developer. Built and scaled Next.js real-time dashboards and operational workflows for a telemarketing Order Management System — order lifecycle tracking, CSV exports, fraud blacklisting, and payment gateway integration — improving team efficiency 2x. Enhanced CI/CD pipelines and Dockerized services, cutting release cycles ~40%, while maintaining 85%+ test coverage (Jest + React Testing Library) and WCAG-compliant interfaces.
 
-Freelance (Jan 2018-Present): Full-Stack & UX/UI Developer. Designed and built full-stack SaaS applications and AI-powered products end-to-end, including InterviewPal and an AI Resume Assistant, using React, Next.js, Node.js, Astro, and Strapi CMS. Consistently achieved 90-95+ Lighthouse scores; led UX research and prototyping in Figma.
+Freelance (Jan 2018-Present): Full-Stack & UX/UI Developer. Designed and built full-stack SaaS applications and AI-powered products end-to-end — including InterviewPal (an AI interview-prep platform, my most recent build) and an AI Resume Assistant — using React, Next.js, Node.js, Astro, and Strapi CMS. Optimized front-ends to consistently hit 90-95+ Lighthouse scores and led UX research and prototyping in Figma to sharpen onboarding and user flows.
 
-Kasvuhuoneilmiö × AhlmanEdu (Jan 2026, 5-week program): Innovation Program Participant. Collaborated in a multidisciplinary team to design community-focused experiences. Built a CMS-driven platform using React and Strapi.
+Kasvuhuoneilmiö × AhlmanEdu (Jan 2026, 5-week program): Innovation Program Participant & Frontend Developer. Collaborated in a multidisciplinary team to design community-focused digital and physical experiences for AhlmanEdu campus initiatives. Applied frontend development, UX thinking, and innovation strategy to rapid ideation and prototyping. Built a CMS-driven platform using React and Strapi while contributing to stakeholder presentations and human-centered solution development.
 
-ICT4N Internship, Tampere University (Jan 2021 - Jan 2022): Developed full-stack research tools and improved accessibility/usability of analytics dashboards for academic and operational use.
+ICT4N Internship, Tampere University (via Opiframe Full Stack RekryKoulutus, Jan 2021 - Jan 2022): Developed full-stack research tools and improved accessibility and usability of analytics dashboards for academic and operational use, using React, Node.js, and REST APIs.
 
-Lean Entries (Jan 2018): UX/UI Designer. Redesigned onboarding flows and UI systems for regulatory SaaS tools.
+Lean Entries (Jan 2018): UX/UI Designer. Redesigned onboarding flows and UI systems for regulatory SaaS tools, significantly increasing usability and clarity.
 
 ## Education
 MSc in Human-Technology Interaction - Focus on usability, accessibility, and user-centered design principles.
@@ -38,4 +42,22 @@ MSc in Human-Technology Interaction - Focus on usability, accessibility, and use
 Bsc in Information Technology - Focus on Embedded systems, networking.
 
 ## Current Focus
-Currently expanding into AI engineering through DataCamp's Associate AI Engineer for Developers track, learning about OpenAI API, LangChain, Hugging Face, and LLMOps. The goal is to build AI-powered features on top of a full-stack foundation.
+Currently expanding into AI engineering through DataCamp's Associate AI Engineer for Developers track, learning about OpenAI API, LangChain, Hugging Face, and LLMOps. The goal is to build AI-powered features on top of a full-stack foundation. My most recent shipped project applying this is InterviewPal.
+
+## Location & Availability
+Based in Finland, open to remote work across the EU and globally. Open to both full-time roles and freelance/contract work.
+
+## Working Style
+Collaborative and team-oriented. Self-directed and detail-focused — comfortable owning a feature end-to-end with minimal oversight. User-centered and accessibility-minded, grounded in the MSc background in Human-Technology Interaction.
+
+## Contact
+Website: https://ogunfidodoayokunle.vercel.app
+Email: ayokunleogunfidodo@gmail.com
+GitHub: https://github.com/Fidodo
+LinkedIn: https://www.linkedin.com/in/ayokunle-ogunfidodo/
+Resume: available for download on the site. Interested in working together? Always happy to connect.
+
+## Hobbies
+1. Watching football
+2. Walking in nature
+3. Being a family man, spending time with me kids give my maximum satisfaction
