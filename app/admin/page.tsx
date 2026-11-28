@@ -50,6 +50,8 @@ export default function AdminPage() {
   const [coverLetterStatus, setCoverLetterStatus] = useState("");
   const [coverLetterJobUrlWarning, setCoverLetterJobUrlWarning] = useState("");
   const [coverLetterCopied, setCoverLetterCopied] = useState(false);
+  const [isGeneratingResumePdf, setIsGeneratingResumePdf] = useState(false);
+  const [resumePdfStatus, setResumePdfStatus] = useState("");
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [blogActionStatus, setBlogActionStatus] = useState("");
@@ -249,6 +251,46 @@ export default function AdminPage() {
     a.download = `ayokunleogunfidodo-cover-letter-${slug || "draft"}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleGenerateResumePdf = async () => {
+    setIsGeneratingResumePdf(true);
+    setResumePdfStatus("Building resume PDF...");
+
+    try {
+      const res = await fetch("/api/admin/resume-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: coverRole,
+          company: coverCompany,
+          jobUrl: coverJobUrl,
+          jobDescription: coverJobDescription,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setResumePdfStatus(data.error || "Failed to build resume PDF");
+        return;
+      }
+
+      const warning = res.headers.get("X-Job-Url-Warning");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ayokunleogunfidodo-resume.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      setResumePdfStatus(warning || "");
+    } catch (error) {
+      console.error("Error building resume PDF:", error);
+      setResumePdfStatus("Failed to build resume PDF");
+    } finally {
+      setIsGeneratingResumePdf(false);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -592,10 +634,11 @@ export default function AdminPage() {
         </div>
 
         <div className="bg-white p-8 rounded-lg shadow-md mt-8">
-          <h2 className="text-2xl font-bold mb-2">Cover Letter Generator</h2>
+          <h2 className="text-2xl font-bold mb-2">Application Materials</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Drafts a cover letter from your current experience/skills data for
-            a specific role — review and edit before sending.
+            Drafts a cover letter and/or a role-tailored resume PDF from your
+            current experience/skills data — review before sending. Leave the
+            role/job fields blank to get your current (untailored) resume.
           </p>
 
           <form onSubmit={handleGenerateCoverLetter} className="space-y-4">
@@ -657,16 +700,33 @@ export default function AdminPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={isGeneratingCoverLetter}
-              className="w-full py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
-            >
-              {isGeneratingCoverLetter ? "Drafting..." : "Generate Cover Letter"}
-            </button>
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                disabled={isGeneratingCoverLetter}
+                className="flex-1 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+              >
+                {isGeneratingCoverLetter ? "Drafting..." : "Generate Cover Letter"}
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateResumePdf}
+                disabled={isGeneratingResumePdf}
+                className="flex-1 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50"
+              >
+                {isGeneratingResumePdf
+                  ? "Building..."
+                  : "Generate Tailored Resume PDF"}
+              </button>
+            </div>
             {coverLetterStatus && (
               <div className="text-center text-sm text-gray-600">
                 {coverLetterStatus}
+              </div>
+            )}
+            {resumePdfStatus && (
+              <div className="text-center text-sm text-amber-700">
+                {resumePdfStatus}
               </div>
             )}
           </form>
