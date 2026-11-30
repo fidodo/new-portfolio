@@ -8,6 +8,14 @@ const nextConfig = {
   // these external keeps them unbundled so Node resolves them straight
   // from node_modules.
   serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
+  // Externalizing pdfkit isn't enough on its own: pdfkit loads its standard
+  // font files with a computed require() path, which Vercel's output file
+  // tracing can't statically detect, so it prunes those files from the
+  // deployed function entirely. Force-include them for the routes that
+  // generate PDFs.
+  outputFileTracingIncludes: {
+    "/api/admin/resume-pdf": ["./node_modules/pdfkit/js/standard-fonts/**"],
+  },
 };
 
 module.exports = nextConfig;
