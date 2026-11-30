@@ -8,6 +8,7 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 const CONTACT = {
   name: "Ayokunle Ogunfidodo",
   email: "ayokunleogunfidodo@gmail.com",
+  phone: "+358 44 523 7142",
   linkedin: "linkedin.com/in/ayokunle-ogunfidodo",
   github: "github.com/Fidodo",
   website: "ogunfidodoayokunle.vercel.app",
@@ -15,12 +16,12 @@ const CONTACT = {
 
 const EDUCATION = [
   {
-    degree: "MSc in Human-Technology Interaction",
-    detail: "Focus on usability, accessibility, and user-centered design principles.",
+    degree: "MSc, Human-Technology Interaction (UX Design)",
+    detail: "University of Tampere, Tampere, Finland — Jan 2016 – Jan 2019. Focus on usability, accessibility, and user-centered design principles.",
   },
   {
-    degree: "BSc in Information Technology",
-    detail: "Focus on embedded systems, networking.",
+    degree: "BEng, Information Technology",
+    detail: "Savonia University of Applied Sciences, Kuopio, Finland — Jan 2015 – Jan 2018. Focus on embedded systems, networking.",
   },
 ];
 
@@ -85,7 +86,7 @@ function ResumeDocument({ summary, skillGroups, experience, certifications }: Re
       <Page size="A4" style={styles.page}>
         <Text style={styles.name}>{CONTACT.name}</Text>
         <Text style={styles.contactLine}>
-          {CONTACT.email} · {CONTACT.linkedin} · {CONTACT.github} · {CONTACT.website}
+          {CONTACT.email} · {CONTACT.phone} · {CONTACT.linkedin} · {CONTACT.github} · {CONTACT.website}
         </Text>
 
         <Text style={styles.sectionTitle}>Summary</Text>

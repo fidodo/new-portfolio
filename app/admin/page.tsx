@@ -52,6 +52,14 @@ export default function AdminPage() {
   const [coverLetterCopied, setCoverLetterCopied] = useState(false);
   const [isGeneratingResumePdf, setIsGeneratingResumePdf] = useState(false);
   const [resumePdfStatus, setResumePdfStatus] = useState("");
+  const [isAnalyzingFit, setIsAnalyzingFit] = useState(false);
+  const [fitAnalysisStatus, setFitAnalysisStatus] = useState("");
+  const [fitAnalysisJobUrlWarning, setFitAnalysisJobUrlWarning] = useState("");
+  const [fitAnalysis, setFitAnalysis] = useState<{
+    strengths: string[];
+    gaps: string[];
+    suggestions: string[];
+  } | null>(null);
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [blogActionStatus, setBlogActionStatus] = useState("");
@@ -290,6 +298,47 @@ export default function AdminPage() {
       setResumePdfStatus("Failed to build resume PDF");
     } finally {
       setIsGeneratingResumePdf(false);
+    }
+  };
+
+  const handleAnalyzeFit = async () => {
+    if (!coverRole.trim() && !coverJobUrl.trim() && !coverJobDescription.trim()) {
+      setFitAnalysisStatus("Add a role or paste/link the job posting first.");
+      return;
+    }
+
+    setIsAnalyzingFit(true);
+    setFitAnalysisStatus("Analyzing fit...");
+    setFitAnalysisJobUrlWarning("");
+    setFitAnalysis(null);
+
+    try {
+      const res = await fetch("/api/admin/resume-fit-analysis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: coverRole,
+          company: coverCompany,
+          jobUrl: coverJobUrl,
+          jobDescription: coverJobDescription,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setFitAnalysisStatus(data.error || "Failed to analyze fit");
+        return;
+      }
+
+      setFitAnalysis(data.analysis);
+      setFitAnalysisJobUrlWarning(data.jobUrlWarning || "");
+      setFitAnalysisStatus("");
+    } catch (error) {
+      console.error("Error analyzing resume fit:", error);
+      setFitAnalysisStatus("Failed to analyze fit");
+    } finally {
+      setIsAnalyzingFit(false);
     }
   };
 
@@ -700,11 +749,19 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleAnalyzeFit}
+                disabled={isAnalyzingFit}
+                className="flex-1 min-w-[160px] py-3 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+              >
+                {isAnalyzingFit ? "Analyzing..." : "Analyze Fit for This Role"}
+              </button>
               <button
                 type="submit"
                 disabled={isGeneratingCoverLetter}
-                className="flex-1 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
+                className="flex-1 min-w-[160px] py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
               >
                 {isGeneratingCoverLetter ? "Drafting..." : "Generate Cover Letter"}
               </button>
@@ -712,13 +769,18 @@ export default function AdminPage() {
                 type="button"
                 onClick={handleGenerateResumePdf}
                 disabled={isGeneratingResumePdf}
-                className="flex-1 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50"
+                className="flex-1 min-w-[160px] py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50"
               >
                 {isGeneratingResumePdf
                   ? "Building..."
                   : "Generate Tailored Resume PDF"}
               </button>
             </div>
+            {fitAnalysisStatus && (
+              <div className="text-center text-sm text-gray-600">
+                {fitAnalysisStatus}
+              </div>
+            )}
             {coverLetterStatus && (
               <div className="text-center text-sm text-gray-600">
                 {coverLetterStatus}
@@ -730,6 +792,46 @@ export default function AdminPage() {
               </div>
             )}
           </form>
+
+          {fitAnalysisJobUrlWarning && (
+            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mt-6">
+              {fitAnalysisJobUrlWarning}
+            </p>
+          )}
+
+          {fitAnalysis && (
+            <div className="mt-6 space-y-4 border border-gray-200 rounded-lg p-5 bg-gray-50">
+              <div>
+                <h3 className="text-sm font-bold text-gray-800 mb-2">Strengths</h3>
+                <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                  {fitAnalysis.strengths.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-800 mb-2">Gaps</h3>
+                <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                  {fitAnalysis.gaps.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-800 mb-2">Suggestions</h3>
+                <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                  {fitAnalysis.suggestions.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <p className="text-xs text-gray-500 border-t border-gray-200 pt-3">
+                Suggestions describe honest reframing of your real experience. To
+                add genuinely new facts, update Experience/Skills above first,
+                then regenerate.
+              </p>
+            </div>
+          )}
 
           {coverLetterJobUrlWarning && (
             <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mt-6">
