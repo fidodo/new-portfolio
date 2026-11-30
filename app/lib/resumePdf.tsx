@@ -3,7 +3,14 @@
 // PDF buffer. Has no tailoring logic of its own, so it works the same
 // whether the content came from resumeTailorAi.ts or the untailored
 // defaults — the caller (the API route) decides which.
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+  renderToBuffer,
+} from "@react-pdf/renderer";
 
 const CONTACT = {
   name: "Ayokunle Ogunfidodo",
@@ -17,16 +24,23 @@ const CONTACT = {
 const EDUCATION = [
   {
     degree: "MSc, Human-Technology Interaction (UX Design)",
-    detail: "University of Tampere, Tampere, Finland — Jan 2016 – Jan 2019. Focus on usability, accessibility, and user-centered design principles.",
+    detail:
+      "University of Tampere, Tampere, Finland — Sept 2015 – June 2018. Focus on usability, accessibility, and user-centered design principles.",
   },
   {
     degree: "BEng, Information Technology",
-    detail: "Savonia University of Applied Sciences, Kuopio, Finland — Jan 2015 – Jan 2018. Focus on embedded systems, networking.",
+    detail:
+      "Savonia University of Applied Sciences, Kuopio, Finland — Sept 2008 – June 2012. Focus on embedded systems, networking.",
   },
 ];
 
 const styles = StyleSheet.create({
-  page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#1a1a1a" },
+  page: {
+    padding: 40,
+    fontSize: 10,
+    fontFamily: "Helvetica",
+    color: "#1a1a1a",
+  },
   name: { fontSize: 20, fontFamily: "Helvetica-Bold", marginBottom: 2 },
   contactLine: { fontSize: 9, color: "#444444", marginBottom: 16 },
   sectionTitle: {
@@ -43,7 +57,11 @@ const styles = StyleSheet.create({
   skillsLine: { fontSize: 9.5, marginBottom: 3, lineHeight: 1.4 },
   skillsCategory: { fontFamily: "Helvetica-Bold" },
   experienceEntry: { marginBottom: 10 },
-  experienceHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 2 },
+  experienceHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 2,
+  },
   experienceTitle: { fontFamily: "Helvetica-Bold", fontSize: 10.5 },
   experiencePeriod: { fontSize: 9, color: "#555555" },
   experienceCompany: { fontSize: 9.5, color: "#444444", marginBottom: 3 },
@@ -80,13 +98,19 @@ export interface ResumePdfData {
   certifications: ResumePdfCertification[];
 }
 
-function ResumeDocument({ summary, skillGroups, experience, certifications }: ResumePdfData) {
+function ResumeDocument({
+  summary,
+  skillGroups,
+  experience,
+  certifications,
+}: ResumePdfData) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         <Text style={styles.name}>{CONTACT.name}</Text>
         <Text style={styles.contactLine}>
-          {CONTACT.email} · {CONTACT.phone} · {CONTACT.linkedin} · {CONTACT.github} · {CONTACT.website}
+          {CONTACT.email} · {CONTACT.phone} · {CONTACT.linkedin} ·{" "}
+          {CONTACT.github} · {CONTACT.website}
         </Text>
 
         <Text style={styles.sectionTitle}>Summary</Text>
@@ -114,7 +138,9 @@ function ResumeDocument({ summary, skillGroups, experience, certifications }: Re
                   <Text style={styles.experiencePeriod}>{entry.period}</Text>
                 </View>
                 <Text style={styles.experienceCompany}>{entry.company}</Text>
-                <Text style={styles.experienceDescription}>{entry.description}</Text>
+                <Text style={styles.experienceDescription}>
+                  {entry.description}
+                </Text>
               </View>
             ))}
           </>
@@ -143,6 +169,8 @@ function ResumeDocument({ summary, skillGroups, experience, certifications }: Re
   );
 }
 
-export async function generateResumePdfBuffer(data: ResumePdfData): Promise<Buffer> {
+export async function generateResumePdfBuffer(
+  data: ResumePdfData,
+): Promise<Buffer> {
   return renderToBuffer(<ResumeDocument {...data} />);
 }
