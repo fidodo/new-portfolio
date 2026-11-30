@@ -82,8 +82,16 @@ function chunkText(text: string, maxChunkSize: number = 800): string[] {
 
     // If paragraph itself is too long, split it
     if (paragraph.length > maxChunkSize) {
-      // Split by sentences
+      // Split by sentences. match() only returns text up to the last
+      // ./!/? it finds — anything after that (common here, since lines
+      // like "Backend: Node.js, ..." have periods early on but not at the
+      // end) would otherwise be silently dropped, so append the unmatched
+      // tail back as a final "sentence" instead of losing it.
       const sentences = paragraph.match(/[^.!?]+[.!?]+/g) || [paragraph];
+      const matchedLength = sentences.join("").length;
+      if (matchedLength < paragraph.length) {
+        sentences.push(paragraph.slice(matchedLength));
+      }
       for (const sentence of sentences) {
         if (
           currentChunk.length + sentence.length > maxChunkSize &&

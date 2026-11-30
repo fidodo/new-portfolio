@@ -60,6 +60,12 @@ export default function AdminPage() {
     gaps: string[];
     suggestions: string[];
   } | null>(null);
+  const [personalMotivation, setPersonalMotivation] = useState("");
+  const [researchStatement, setResearchStatement] = useState("");
+  const [isGeneratingResearchStatement, setIsGeneratingResearchStatement] = useState(false);
+  const [researchStatementStatus, setResearchStatementStatus] = useState("");
+  const [researchStatementJobUrlWarning, setResearchStatementJobUrlWarning] = useState("");
+  const [researchStatementCopied, setResearchStatementCopied] = useState(false);
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [blogActionStatus, setBlogActionStatus] = useState("");
@@ -257,6 +263,70 @@ export default function AdminPage() {
     const a = document.createElement("a");
     a.href = url;
     a.download = `ayokunleogunfidodo-cover-letter-${slug || "draft"}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleGenerateResearchStatement = async () => {
+    if (!coverRole.trim()) {
+      setResearchStatementStatus("Add a role first.");
+      return;
+    }
+
+    setIsGeneratingResearchStatement(true);
+    setResearchStatementStatus("Drafting research statement...");
+    setResearchStatementCopied(false);
+    setResearchStatementJobUrlWarning("");
+
+    try {
+      const res = await fetch("/api/admin/research-statement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: coverRole,
+          company: coverCompany,
+          jobUrl: coverJobUrl,
+          jobDescription: coverJobDescription,
+          personalMotivation,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setResearchStatementStatus(data.error || "Failed to generate research statement");
+      } else {
+        setResearchStatement(data.statement);
+        setResearchStatementStatus("");
+        setResearchStatementJobUrlWarning(data.jobUrlWarning || "");
+      }
+    } catch (error) {
+      console.error("Error generating research statement:", error);
+      setResearchStatementStatus("Failed to generate research statement");
+    } finally {
+      setIsGeneratingResearchStatement(false);
+    }
+  };
+
+  const handleCopyResearchStatement = async () => {
+    try {
+      await navigator.clipboard.writeText(researchStatement);
+      setResearchStatementCopied(true);
+      setTimeout(() => setResearchStatementCopied(false), 2000);
+    } catch (error) {
+      console.error("Error copying research statement:", error);
+    }
+  };
+
+  const handleDownloadResearchStatement = () => {
+    const slug = (coverCompany || coverRole || "research-statement")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+    const blob = new Blob([researchStatement], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ayokunleogunfidodo-research-statement-${slug || "draft"}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -749,6 +819,19 @@ export default function AdminPage() {
               />
             </div>
 
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Your own notes on why this interests you (optional — used for a research statement)
+              </label>
+              <textarea
+                value={personalMotivation}
+                onChange={(e) => setPersonalMotivation(e.target.value)}
+                rows={3}
+                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="In your own words — the draft will organize and polish this, not invent motivation on its own..."
+              />
+            </div>
+
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
@@ -764,6 +847,16 @@ export default function AdminPage() {
                 className="flex-1 min-w-[160px] py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50"
               >
                 {isGeneratingCoverLetter ? "Drafting..." : "Generate Cover Letter"}
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateResearchStatement}
+                disabled={isGeneratingResearchStatement}
+                className="flex-1 min-w-[160px] py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50"
+              >
+                {isGeneratingResearchStatement
+                  ? "Drafting..."
+                  : "Generate Research Statement"}
               </button>
               <button
                 type="button"
@@ -784,6 +877,11 @@ export default function AdminPage() {
             {coverLetterStatus && (
               <div className="text-center text-sm text-gray-600">
                 {coverLetterStatus}
+              </div>
+            )}
+            {researchStatementStatus && (
+              <div className="text-center text-sm text-gray-600">
+                {researchStatementStatus}
               </div>
             )}
             {resumePdfStatus && (
@@ -856,6 +954,37 @@ export default function AdminPage() {
                 </button>
                 <button
                   onClick={handleDownloadCoverLetter}
+                  className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-100"
+                >
+                  Download .txt
+                </button>
+              </div>
+            </div>
+          )}
+
+          {researchStatementJobUrlWarning && (
+            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 mt-6">
+              {researchStatementJobUrlWarning}
+            </p>
+          )}
+
+          {researchStatement && (
+            <div className="mt-6 space-y-3">
+              <textarea
+                value={researchStatement}
+                onChange={(e) => setResearchStatement(e.target.value)}
+                rows={14}
+                className="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 font-mono text-sm"
+              />
+              <div className="flex gap-3">
+                <button
+                  onClick={handleCopyResearchStatement}
+                  className="px-4 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                >
+                  {researchStatementCopied ? "Copied!" : "Copy to clipboard"}
+                </button>
+                <button
+                  onClick={handleDownloadResearchStatement}
                   className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-100"
                 >
                   Download .txt

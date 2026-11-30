@@ -140,8 +140,10 @@ const PROJECTS: readonly Project[] = [
     id: "Ai resume assistant (In Progess)",
     title: "AI Resume Assistant",
     description:
-      "A chatbot built on the Google Gemini API that answers questions about my background using my resume and project history as context. Built to apply what I'm learning in prompt engineering and retrieval directly, not just in coursework.",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Gemini API"] as const,
+      "A RAG chatbot that answers questions about my background — but the interesting part is the pipeline behind it: profile data is chunked, embedded, and stored as versioned vectors in a Postgres/pgvector table, then retrieved by cosine similarity at query time. Built to apply what I'm learning in data ingestion, retrieval quality, and prompt engineering directly, not just in coursework.",
+    impact:
+      "Hands-on practice with the full lifecycle of a small AI data pipeline — ingestion, chunking, embedding, versioned storage, and retrieval — not just a model call wrapped in a chat UI.",
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Gemini API", "PostgreSQL", "Prisma"] as const,
     link: "https://ogunfidodoayokunle.vercel.app/",
     image: "/projects/ai-assistant.webp",
     github: "https://github.com/fidodo/new-portfolio",

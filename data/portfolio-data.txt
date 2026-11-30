@@ -5,7 +5,7 @@ I'm a full-stack developer with 5+ years shipping production React, Next.js, and
 
 ## Skills
 Frontend: React (Advanced), Next.js (Advanced), TypeScript (Advanced), JavaScript (Advanced), Tailwind CSS (Advanced), Vite (Advanced), Astro (Intermediate), GSAP (Intermediate), SCSS (Intermediate)
-Backend: Node.js (Intermediate), Express.js (Intermediate), GraphQL (Intermediate), PostgreSQL (Intermediate), MongoDB (Intermediate), Firebase (Intermediate), Prisma (Intermediate), Strapi (Intermediate), Flask (Beginner)
+Backend: Node.js (Intermediate), Express.js (Intermediate), GraphQL (Intermediate), PostgreSQL (Intermediate), MongoDB (Intermediate), Firebase (Intermediate), Prisma (Intermediate), Strapi (Intermediate), Flask (Beginner), Python (Intermediate, learning via Python-for-developers coursework)
 DevOps: CI/CD with GitHub Actions (Intermediate), Docker (Intermediate), AWS (Intermediate), GCP (Beginner)
 Design: Figma (Intermediate), Framer (Intermediate), UxPilot (Intermediate), GSAP (Intermediate)
 Testing & Quality: Jest (Intermediate), React Testing Library (Intermediate), WCAG Accessibility (Advanced), Lighthouse / Core Web Vitals (Advanced)
@@ -14,12 +14,16 @@ AI/ML: OpenAI API (Intermediate), Prompt Engineering (Intermediate), Hugging Fac
 ## Certifications
 Associate AI Engineer for Developers Track - DataCamp. In progress, ~80% complete.
 
+Full Stack Developer Training (140 OTP) - Opiframe Oy. Completed, July 2022 — covered MERN stack (JavaScript, Node.js, React advanced/hooks/REST/React Native, Redux, Vue.js, MongoDB/SQL), UX/UI, DevOps, Scrum, security, PowerShell, and cloud services, with on-the-job training at Suomen Terveysravinto Oy.
+
+ICT4N Certificate of Participation - Tampere University / Tampere University of Applied Sciences. Completed, April 2022 — EU-funded ICT4N project covering ICT coursework, a company internship, and language studies.
+
 ## Projects
 1. InterviewPal (most recent build): An AI-powered technical interview practice platform (live at client-beige-mu-26.vercel.app, source at github.com/fidodo/interviewpal). Lets users practice interviews by voice or code with instant AI scoring, run target-role mock interviews, use a system-design canvas, and build/grade their own RAG chatbot in a "RAG Lab". Built with React, Vite, TypeScript on the frontend and Express, Prisma, PostgreSQL on the backend, orchestrating multiple LLM providers (Groq, Gemini) behind one interface.
 
 2. Renewal Guard: A license renewal tracker built with Next.js and Tailwind CSS. Features include automated reminders, status tracking, and user authentication. Deployed and live.
 
-3. AI Resume Assistant: A chatbot built on the Google Gemini API that answers questions about my background. Uses prompt engineering and retrieval to provide accurate responses.
+3. AI Resume Assistant: A RAG chatbot that answers questions about my background — the interesting part is the pipeline behind it. Profile data is chunked, embedded, and stored as versioned vectors in a Postgres/pgvector table, then retrieved by cosine similarity at query time. Hands-on practice with the full lifecycle of a small AI data pipeline: ingestion, chunking, embedding, versioned storage, and retrieval quality — not just a model call wrapped in a chat UI.
 
 4. E-commerce Store: A full-stack CMS e-commerce platform with product listings, cart, and checkout functionality using Next.js and MongoDB.
 
@@ -28,7 +32,7 @@ Associate AI Engineer for Developers Track - DataCamp. In progress, ~80% complet
 ## Experience
 STR Global Oy (Jan 2021 - Jan 2026): Frontend & Full-Stack Developer. Built and scaled Next.js real-time dashboards and operational workflows for a telemarketing Order Management System — order lifecycle tracking, CSV exports, fraud blacklisting, and payment gateway integration — improving team efficiency 2x. Enhanced CI/CD pipelines and Dockerized services, cutting release cycles ~40%, while maintaining 85%+ test coverage (Jest + React Testing Library) and WCAG-compliant interfaces.
 
-Freelance (Jan 2018-Present): Full-Stack & UX/UI Developer. Designed and built full-stack SaaS applications and AI-powered products end-to-end — including InterviewPal (an AI interview-prep platform, my most recent build) and an AI Resume Assistant — using React, Next.js, Node.js, Astro, and Strapi CMS. Optimized front-ends to consistently hit 90-95+ Lighthouse scores and led UX research and prototyping in Figma to sharpen onboarding and user flows.
+Freelance (Jan 2018-Present): Full-Stack & UX/UI Developer. Designed and built full-stack SaaS applications and AI-powered products end-to-end — including InterviewPal (an AI interview-prep platform, my most recent build) and an AI Resume Assistant — using React, Next.js, Node.js, Astro, and Strapi CMS. Optimized front-ends to consistently hit 90-95+ Lighthouse scores and led UX research and prototyping in Figma to sharpen onboarding and user flows. The AI Resume Assistant is a real data pipeline, not just a chat widget: it ingests structured profile data, chunks and embeds it, stores the versioned chunks in a Postgres/pgvector table, and retrieves by cosine similarity at query time — hands-on practice with data ingestion, versioning, and retrieval quality for an AI-based system.
 
 Kasvuhuoneilmiö × AhlmanEdu (Jan 2026, 5-week program): Innovation Program Participant & Frontend Developer. Collaborated in a multidisciplinary team to design community-focused digital and physical experiences for AhlmanEdu campus initiatives. Applied frontend development, UX thinking, and innovation strategy to rapid ideation and prototyping. Built a CMS-driven platform using React and Strapi while contributing to stakeholder presentations and human-centered solution development.
 
