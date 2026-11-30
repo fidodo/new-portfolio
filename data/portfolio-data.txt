@@ -45,7 +45,7 @@ Bsc in Information Technology - Focus on Embedded systems, networking.
 Currently expanding into AI engineering through DataCamp's Associate AI Engineer for Developers track, learning about OpenAI API, LangChain, Hugging Face, and LLMOps. The goal is to build AI-powered features on top of a full-stack foundation. My most recent shipped project applying this is InterviewPal.
 
 ## Location & Availability
-Based in Finland, open to remote work across the EU and globally. Open to both full-time roles and freelance/contract work.
+Based in Finland, open to remote work across the EU and globally. Open to both full-time roles and freelance/contract work. Finnish citizen (EU citizen) — no visa sponsorship required to work in Finland or anywhere in the EU.
 
 ## Working Style
 Collaborative and team-oriented. Self-directed and detail-focused — comfortable owning a feature end-to-end with minimal oversight. User-centered and accessibility-minded, grounded in the MSc background in Human-Technology Interaction.
