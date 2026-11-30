@@ -10,6 +10,7 @@ import {
   EMBEDDING_MODEL,
   EMBEDDING_DIMENSIONS,
 } from "../app/lib/embeddingConfig";
+import { chunkText } from "../app/lib/chunkText";
 
 // Get __dirname equivalent in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -47,72 +48,6 @@ const prisma = new PrismaClient();
 function readDataFile(): string {
   const filePath = path.join(process.cwd(), "data", "portfolio-data.txt");
   return fs.readFileSync(filePath, "utf-8");
-}
-
-/**
- * Step 2: Split text into chunks
- * Why: AI models have token limits and work better with focused context
- *
- * Parameters:
- * - text: The full text to split
- * - maxChunkSize: Maximum characters per chunk (500-1000 is optimal)
- *
- * Why 800 characters?
- * - Small enough to fit within model context limits
- * - Large enough to maintain meaningful context
- * - Allows about 200 tokens, which is efficient for embedding
- */
-function chunkText(text: string, maxChunkSize: number = 800): string[] {
-  const chunks: string[] = [];
-
-  // Split by paragraphs first (preserves structure)
-  const paragraphs = text.split("\n\n").filter((p) => p.trim().length > 0);
-
-  let currentChunk = "";
-
-  for (const paragraph of paragraphs) {
-    // If adding this paragraph exceeds max size, save current chunk
-    if (
-      currentChunk.length + paragraph.length > maxChunkSize &&
-      currentChunk.length > 0
-    ) {
-      chunks.push(currentChunk.trim());
-      currentChunk = "";
-    }
-
-    // If paragraph itself is too long, split it
-    if (paragraph.length > maxChunkSize) {
-      // Split by sentences. match() only returns text up to the last
-      // ./!/? it finds — anything after that (common here, since lines
-      // like "Backend: Node.js, ..." have periods early on but not at the
-      // end) would otherwise be silently dropped, so append the unmatched
-      // tail back as a final "sentence" instead of losing it.
-      const sentences = paragraph.match(/[^.!?]+[.!?]+/g) || [paragraph];
-      const matchedLength = sentences.join("").length;
-      if (matchedLength < paragraph.length) {
-        sentences.push(paragraph.slice(matchedLength));
-      }
-      for (const sentence of sentences) {
-        if (
-          currentChunk.length + sentence.length > maxChunkSize &&
-          currentChunk.length > 0
-        ) {
-          chunks.push(currentChunk.trim());
-          currentChunk = "";
-        }
-        currentChunk += sentence + " ";
-      }
-    } else {
-      currentChunk += paragraph + "\n\n";
-    }
-  }
-
-  // Add the last chunk if it exists
-  if (currentChunk.trim().length > 0) {
-    chunks.push(currentChunk.trim());
-  }
-
-  return chunks;
 }
 
 /**
@@ -192,6 +127,12 @@ async function ingestData() {
   console.log("✂️ Chunking text...");
   const chunks = chunkText(rawText);
   console.log(`📊 Created ${chunks.length} chunks`);
+
+  if (chunks.length === 0) {
+    throw new Error(
+      "No chunks produced from data/portfolio-data.txt — refusing to wipe PortfolioChunk with empty data. Check the file isn't empty/missing.",
+    );
+  }
 
   // Step 3: Generate embeddings
   console.log("🧠 Generating embeddings...");

@@ -2,7 +2,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { useAdminSession } from "../lib/useAdminSession";
 
@@ -23,6 +23,9 @@ const Blog = () => {
   const [editContent, setEditContent] = useState("");
   const [readingProgress, setReadingProgress] = useState(0);
   const { isAdmin } = useAdminSession();
+  const modalRef = useRef<HTMLDivElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -96,10 +99,49 @@ const Blog = () => {
   };
 
   const handleEdit = (post: BlogPost) => {
+    previousFocusRef.current = document.activeElement as HTMLElement;
     setEditingPost(post);
     setEditTitle(post.title);
     setEditContent(post.content);
   };
+
+  const closeEditModal = () => {
+    setEditingPost(null);
+    previousFocusRef.current?.focus();
+  };
+
+  // Focus trap + Escape-to-close for the edit modal (it has a full-screen
+  // backdrop blocking the rest of the page, so it's a true modal dialog).
+  useEffect(() => {
+    if (!editingPost) return;
+    titleInputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeEditModal();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingPost]);
 
   const handleUpdate = async () => {
     if (!editingPost) return;
@@ -122,7 +164,7 @@ const Blog = () => {
             post.id === editingPost.id ? updatedPost : post,
           ),
         );
-        setEditingPost(null);
+        closeEditModal();
       } else {
         const error = await response.json();
         alert(error.error || "Failed to update post");
@@ -145,14 +187,14 @@ const Blog = () => {
     return (
       <section id="blog" className="section">
         <div className="flex flex-col relative min-h-screen text-center items-center justify-center">
-          <h3 className="absolute top-24 uppercase tracking-[20px] text-gray-500 text-2xl">
+          <h3 className="absolute top-24 uppercase tracking-[20px] text-muted-foreground text-2xl">
             Dev Log
           </h3>
           <div className="text-center">
-            <p className="text-red-500 mb-4">{error}</p>
+            <p className="text-destructive mb-4">{error}</p>
             <button
               onClick={fetchPosts}
-              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
             >
               Try Again
             </button>
@@ -174,19 +216,19 @@ const Blog = () => {
         transition={{ duration: 1 }}
         className="flex flex-col relative min-h-screen text-center md:text-left max-w-7xl px-10 justify-evenly mx-auto items-center"
       >
-        <h3 className="absolute top-24 uppercase tracking-[20px] text-gray-500 text-2xl">
+        <h3 className="absolute top-24 uppercase tracking-[20px] text-muted-foreground text-2xl">
           Dev Log
         </h3>
 
         <div className="w-full mt-32 max-w-4xl mx-auto">
           {loading ? (
-            <div className="text-center text-gray-500">Loading...</div>
+            <div className="text-center text-muted-foreground">Loading...</div>
           ) : posts.length === 0 ? (
             <div className="text-center">
               <h4 className="text-4xl font-semibold mb-4">
                 Blogging my development journey! 🚀
               </h4>
-              <p className="text-gray-500">
+              <p className="text-muted-foreground">
                 I&apos;ll be documenting my progress here as I build and learn.
               </p>
             </div>
@@ -231,7 +273,7 @@ const Blog = () => {
                           <div className="flex gap-1">
                             <button
                               onClick={() => handleEdit(post)}
-                              className="p-2 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all"
+                              className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
                               aria-label="Edit post"
                             >
                               <svg
@@ -250,7 +292,7 @@ const Blog = () => {
                             </button>
                             <button
                               onClick={() => handleDelete(post.id)}
-                              className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+                              className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
                               aria-label="Delete post"
                             >
                               <svg
@@ -377,19 +419,28 @@ const Blog = () => {
       {/* Edit Modal */}
       {editingPost && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-post-heading"
+            className="bg-card text-card-foreground rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+          >
             <div className="p-6">
-              <h3 className="text-2xl font-bold mb-4">Edit Post</h3>
+              <h3 id="edit-post-heading" className="text-2xl font-bold mb-4">
+                Edit Post
+              </h3>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">
                     Title
                   </label>
                   <input
+                    ref={titleInputRef}
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700"
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ring bg-input"
                   />
                 </div>
                 <div>
@@ -400,19 +451,19 @@ const Blog = () => {
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
                     rows={10}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 font-mono dark:bg-gray-700"
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-ring font-mono bg-input"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={handleUpdate}
-                    className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
                   >
                     Save Changes
                   </button>
                   <button
-                    onClick={() => setEditingPost(null)}
-                    className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
+                    onClick={closeEditModal}
+                    className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80"
                   >
                     Cancel
                   </button>

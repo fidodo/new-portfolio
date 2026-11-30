@@ -27,6 +27,18 @@ export default function ChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Escape-to-close. This panel has no backdrop and the rest of the page
+  // stays interactive while it's open, so it's not a blocking modal — no
+  // focus trap, just the conventional chat-widget Escape shortcut.
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   // The Hero section's inline chat teaser hands off its Q&A here instead of
   // duplicating chat state — see app/components/Hero.tsx's openFullChat.
   useEffect(() => {
@@ -107,6 +119,9 @@ export default function ChatWidget() {
 
       {/* Chat window - using portfolio card colors */}
       <div
+        role="dialog"
+        aria-label="Chat with Ayokunle's AI assistant"
+        aria-hidden={!isOpen}
         className={`fixed bottom-40 right-6 md:bottom-24 z-50 w-[calc(100vw-3rem)] sm:w-96 max-h-[calc(100vh-11rem)] md:max-h-[calc(100vh-7.5rem)] bg-card text-card-foreground rounded-2xl shadow-2xl border border-border transition-all duration-300 transform ${
           isOpen
             ? "opacity-100 scale-100 translate-y-0"

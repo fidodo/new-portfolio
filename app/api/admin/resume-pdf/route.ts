@@ -5,6 +5,7 @@ import { requireAdmin } from "../../../lib/adminSession";
 import { fetchJobPostingText } from "../../../lib/fetchJobPosting";
 import { tailorResumeContent } from "../../../lib/resumeTailorAi";
 import { generateResumePdfBuffer, type ResumePdfSkillGroup } from "../../../lib/resumePdf";
+import { checkRateLimit } from "../../../lib/rateLimit";
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 const prisma = globalForPrisma.prisma || new PrismaClient();
@@ -40,11 +41,19 @@ export async function POST(request: Request) {
   const authError = await requireAdmin();
   if (authError) return authError;
 
+  const rate = checkRateLimit("admin-ai-generate");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many generation requests. Try again later." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   try {
     const { role, company, jobUrl, jobDescription } = await request.json();
 
     const manualDescription =
-      typeof jobDescription === "string" ? jobDescription.trim() : "";
+      typeof jobDescription === "string" ? jobDescription.trim().slice(0, 8000) : "";
     let combinedDescription = manualDescription;
     let jobUrlWarning: string | undefined;
 
@@ -68,15 +77,27 @@ export async function POST(request: Request) {
       prisma.certificationEntry.findMany({ orderBy: { sortOrder: "asc" } }),
     ]);
 
+    if (experienceRows.length === 0 && skillRows.length === 0 && certificationRows.length === 0) {
+      return NextResponse.json(
+        { error: "No profile data yet — add Experience/Skills/Certifications first." },
+        { status: 409 },
+      );
+    }
+
     const roleTrimmed = typeof role === "string" ? role.trim() : "";
     const companyTrimmed = typeof company === "string" ? company.trim() : "";
 
     let tailored: Awaited<ReturnType<typeof tailorResumeContent>> = null;
+    let tailorWarning: string | undefined;
     if (roleTrimmed || combinedDescription) {
       tailored = await tailorResumeContent(
         { role: roleTrimmed, company: companyTrimmed, jobDescription: combinedDescription },
         { experience: experienceRows, skills: skillRows, certifications: certificationRows },
       );
+      if (!tailored) {
+        tailorWarning =
+          "Could not tailor the resume for this role — generated your current untailored resume instead.";
+      }
     }
 
     const pdfBuffer = await generateResumePdfBuffer({
@@ -102,6 +123,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/pdf",
         "Content-Disposition": 'attachment; filename="ayokunleogunfidodo-resume.pdf"',
         ...(jobUrlWarning ? { "X-Job-Url-Warning": jobUrlWarning } : {}),
+        ...(tailorWarning ? { "X-Tailor-Warning": tailorWarning } : {}),
       },
     });
   } catch (error) {

@@ -19,7 +19,7 @@ const PRIVATE_HOST_PATTERNS = [
   /\.local$/i,
 ];
 
-function htmlToText(html: string): string {
+export function htmlToText(html: string): string {
   let text = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -39,6 +39,18 @@ function htmlToText(html: string): string {
   return text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 
+function validateUrl(parsed: URL): void {
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Only http/https job posting URLs are supported.");
+  }
+  if (PRIVATE_HOST_PATTERNS.some((pattern) => pattern.test(parsed.hostname))) {
+    throw new Error("That URL isn't allowed.");
+  }
+}
+
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECTS = 5;
+
 export async function fetchJobPostingText(rawUrl: string): Promise<string> {
   let parsed: URL;
   try {
@@ -47,25 +59,41 @@ export async function fetchJobPostingText(rawUrl: string): Promise<string> {
     throw new Error("That doesn't look like a valid URL.");
   }
 
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Only http/https job posting URLs are supported.");
-  }
-  if (PRIVATE_HOST_PATTERNS.some((pattern) => pattern.test(parsed.hostname))) {
-    throw new Error("That URL isn't allowed.");
-  }
+  validateUrl(parsed);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const response = await fetch(parsed.toString(), {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; PortfolioCoverLetterBot/1.0)",
-        Accept: "text/html,application/xhtml+xml",
-      },
-    });
+    // Fetch manually (not redirect: "follow") so every redirect hop can be
+    // re-validated against the same private-host/protocol rules as the
+    // original URL — otherwise a public-looking URL could 302 to an
+    // internal/metadata host and we'd fetch and return that instead.
+    let response: Response;
+    let hops = 0;
+    for (;;) {
+      response = await fetch(parsed.toString(), {
+        signal: controller.signal,
+        redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; PortfolioCoverLetterBot/1.0)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+      });
+
+      if (!REDIRECT_STATUSES.has(response.status)) break;
+
+      hops += 1;
+      if (hops > MAX_REDIRECTS) {
+        throw new Error("That URL redirected too many times.");
+      }
+      const location = response.headers.get("location");
+      if (!location) {
+        throw new Error("That URL redirected without a destination.");
+      }
+      parsed = new URL(location, parsed);
+      validateUrl(parsed);
+    }
 
     if (!response.ok) {
       throw new Error(`Job posting page returned ${response.status}.`);

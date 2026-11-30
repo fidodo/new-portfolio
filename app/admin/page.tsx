@@ -353,7 +353,8 @@ export default function AdminPage() {
         return;
       }
 
-      const warning = res.headers.get("X-Job-Url-Warning");
+      const jobUrlWarning = res.headers.get("X-Job-Url-Warning");
+      const tailorWarning = res.headers.get("X-Tailor-Warning");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -362,7 +363,7 @@ export default function AdminPage() {
       a.click();
       URL.revokeObjectURL(url);
 
-      setResumePdfStatus(warning || "");
+      setResumePdfStatus([jobUrlWarning, tailorWarning].filter(Boolean).join(" "));
     } catch (error) {
       console.error("Error building resume PDF:", error);
       setResumePdfStatus("Failed to build resume PDF");

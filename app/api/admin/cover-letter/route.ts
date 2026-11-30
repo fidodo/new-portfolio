@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "../../../lib/adminSession";
 import { generateCoverLetter } from "../../../lib/coverLetterAi";
 import { fetchJobPostingText } from "../../../lib/fetchJobPosting";
+import { checkRateLimit } from "../../../lib/rateLimit";
 
 const globalForPrisma = global as unknown as { prisma: PrismaClient };
 const prisma = globalForPrisma.prisma || new PrismaClient();
@@ -14,6 +15,14 @@ export async function POST(request: Request) {
   const authError = await requireAdmin();
   if (authError) return authError;
 
+  const rate = checkRateLimit("admin-ai-generate");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many generation requests. Try again later." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   try {
     const { role, company, jobUrl, jobDescription } = await request.json();
     if (!role || typeof role !== "string" || !role.trim()) {
@@ -21,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     const manualDescription =
-      typeof jobDescription === "string" ? jobDescription.trim() : "";
+      typeof jobDescription === "string" ? jobDescription.trim().slice(0, 8000) : "";
     let combinedDescription = manualDescription;
     let jobUrlWarning: string | undefined;
 
@@ -44,6 +53,13 @@ export async function POST(request: Request) {
       prisma.skillEntry.findMany({ orderBy: { sortOrder: "asc" } }),
       prisma.certificationEntry.findMany({ orderBy: { sortOrder: "asc" } }),
     ]);
+
+    if (experience.length === 0 && skills.length === 0 && certifications.length === 0) {
+      return NextResponse.json(
+        { error: "No profile data yet — add Experience/Skills/Certifications first." },
+        { status: 409 },
+      );
+    }
 
     let letter: string;
     try {

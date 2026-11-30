@@ -52,7 +52,6 @@ export default function Contact() {
         },
         body: JSON.stringify(formData),
       });
-      console.log("Response:", response, formData);
       if (response.ok) {
         setSubmitStatus("success");
         setFormData({ name: "", email: "", message: "" });
@@ -76,21 +75,21 @@ export default function Contact() {
       >
         <h2 className="heading">Get in Touch</h2>
 
-        <div className="bg-[#2c1f1a] p-6 rounded-lg font-mono text-[#eae2d7] overflow-x-auto border border-[#8b5e4c]/20">
+        <div className="bg-foreground p-6 rounded-lg font-mono text-background overflow-x-auto border border-primary/20">
           <p>
-            <span className="text-[#c97e5d]">.socials</span> &#123;
+            <span className="text-primary">.socials</span> &#123;
           </p>
 
           <div className="ml-4 mt-2 space-y-2">
             <div className="flex items-center">
-              <Globe className="h-5 w-5 mr-2 text-[#c97e5d]" />
+              <Globe className="h-5 w-5 mr-2 text-primary" />
               <p>
                 website:{" "}
                 <a
                   href="https://ogunfidodoayokunle.vercel.app"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#e6b89c] hover:underline hover:text-[#f0d5c0] transition-colors"
+                  className="text-primary hover:underline transition-colors"
                 >
                   ogunfidodoayokunle.vercel.app
                 </a>
@@ -99,12 +98,12 @@ export default function Contact() {
             </div>
 
             <div className="flex items-center">
-              <Mail className="h-5 w-5 mr-2 text-[#c97e5d]" />
+              <Mail className="h-5 w-5 mr-2 text-primary" />
               <p>
                 email:{" "}
                 <a
                   href="mailto:ayokunleogunfidodo@gmail.com"
-                  className="text-[#e6b89c] hover:underline hover:text-[#f0d5c0] transition-colors"
+                  className="text-primary hover:underline transition-colors"
                 >
                   ayokunleogunfidodo@gmail.com
                 </a>
@@ -113,14 +112,14 @@ export default function Contact() {
             </div>
 
             <div className="flex items-center">
-              <Github className="h-5 w-5 mr-2 text-[#c97e5d]/70" />
+              <Github className="h-5 w-5 mr-2 text-primary/70" />
               <p>
                 github:{" "}
                 <a
                   href="https://github.com/Fidodo"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#e6b89c] hover:underline hover:text-[#f0d5c0] transition-colors"
+                  className="text-primary hover:underline transition-colors"
                 >
                   Fidodo
                 </a>
@@ -129,14 +128,14 @@ export default function Contact() {
             </div>
 
             <div className="flex items-center">
-              <Linkedin className="h-5 w-5 mr-2 text-[#c97e5d]" />
+              <Linkedin className="h-5 w-5 mr-2 text-primary" />
               <p>
                 linkedin:{" "}
                 <a
                   href="https://www.linkedin.com/in/ayokunle-ogunfidodo/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#e6b89c] hover:underline hover:text-[#f0d5c0] transition-colors"
+                  className="text-primary hover:underline transition-colors"
                 >
                   ayokunle-ogunfidodo
                 </a>

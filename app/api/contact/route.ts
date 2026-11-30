@@ -4,10 +4,11 @@ import { NextResponse } from "next/server";
 
 const prisma = new PrismaClient();
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export async function POST(request: Request) {
   try {
     const { name, email, message } = await request.json();
-    console.log("Received data:", { name, email, message });
     // Basic validation
     if (!name || !email || !message) {
       return NextResponse.json(
@@ -15,9 +16,14 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    console.log("Validating email:", email, name, message);
+    if (typeof email !== "string" || !EMAIL_PATTERN.test(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address" },
+        { status: 400 },
+      );
+    }
     // Save to database
-    const contactMessage = await prisma.contactMessage.create({
+    await prisma.contactMessage.create({
       data: {
         name,
         email,
@@ -25,7 +31,7 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json(contactMessage, { status: 201 });
+    return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("Error saving message:", error);
     return NextResponse.json(

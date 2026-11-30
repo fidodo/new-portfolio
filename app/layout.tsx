@@ -11,10 +11,44 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
 });
 
+const SITE_URL = "https://ogunfidodoayokunle.vercel.app/";
+const SITE_TITLE = "Ayokunle Ogunfidodo - Portfolio";
+const SITE_DESCRIPTION =
+  "Full-stack developer with 5+ years shipping production React, Next.js, and Node.js platforms, expanding into AI engineering.";
+
 export const metadata: Metadata = {
-  title: "Ayokunle Ogunfidodo's - Portfolio",
-  metadataBase: new URL("https://ogunfidodoayokunle.vercel.app/"),
-  description: "Personal portfolio showcasing my projects and skills",
+  title: SITE_TITLE,
+  metadataBase: new URL(SITE_URL),
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_TITLE,
+    images: [{ url: "/opengraph-image" }],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/opengraph-image"],
+  },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Ayokunle Ogunfidodo",
+  jobTitle: "Full-Stack Developer",
+  url: SITE_URL,
+  email: "mailto:ayokunleogunfidodo@gmail.com",
+  sameAs: [
+    "https://github.com/Fidodo",
+    "https://www.linkedin.com/in/ayokunle-ogunfidodo/",
+  ],
 };
 
 export default function RootLayout({
@@ -32,6 +66,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,
           }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
       <body

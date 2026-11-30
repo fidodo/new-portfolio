@@ -137,7 +137,7 @@ const PROJECTS: readonly Project[] = [
     year: 2026,
   },
   {
-    id: "Ai resume assistant (In Progess)",
+    id: "ai-resume-assistant",
     title: "AI Resume Assistant",
     description:
       "A RAG chatbot that answers questions about my background — but the interesting part is the pipeline behind it: profile data is chunked, embedded, and stored as versioned vectors in a Postgres/pgvector table, then retrieved by cosine similarity at query time. Built to apply what I'm learning in data ingestion, retrieval quality, and prompt engineering directly, not just in coursework.",
