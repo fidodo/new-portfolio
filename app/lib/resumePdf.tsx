@@ -11,6 +11,7 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
+import { EDUCATION } from "./educationData";
 
 const CONTACT = {
   name: "Ayokunle Ogunfidodo",
@@ -20,19 +21,6 @@ const CONTACT = {
   github: "github.com/Fidodo",
   website: "ogunfidodoayokunle.vercel.app",
 };
-
-const EDUCATION = [
-  {
-    degree: "MSc, Human-Technology Interaction (UX Design)",
-    detail:
-      "University of Tampere, Tampere, Finland — Sept 2015 – June 2018. Focus on usability, accessibility, and user-centered design principles.",
-  },
-  {
-    degree: "BEng, Information Technology",
-    detail:
-      "Savonia University of Applied Sciences, Kuopio, Finland — Sept 2008 – June 2012. Focus on embedded systems, networking.",
-  },
-];
 
 const styles = StyleSheet.create({
   page: {

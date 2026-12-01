@@ -11,7 +11,10 @@ const attempts = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_ATTEMPTS = 10;
 
-export function checkRateLimit(key: string): {
+export function checkRateLimit(
+  key: string,
+  maxAttempts: number = MAX_ATTEMPTS,
+): {
   allowed: boolean;
   retryAfterSeconds?: number;
 } {
@@ -23,7 +26,7 @@ export function checkRateLimit(key: string): {
     return { allowed: true };
   }
 
-  if (entry.count >= MAX_ATTEMPTS) {
+  if (entry.count >= maxAttempts) {
     return {
       allowed: false,
       retryAfterSeconds: Math.ceil((entry.resetAt - now) / 1000),
